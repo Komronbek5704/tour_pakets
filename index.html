@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TourVoyage - Turizm Agentligi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="./styles/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+   
+</head>
+<body>
+    <!-- Til tanlash tugmasi -->
+    <div class="language-selector">
+        <button class="language-btn" id="languageToggle">
+            <i class="fas fa-globe"></i>
+        </button>
+        <div class="language-options" id="languageOptions">
+            <div class="language-option" data-lang="uz">O'zbekcha</div>
+            <div class="language-option" data-lang="ru">Русский</div>
+            <div class="language-option" data-lang="en">English</div>
+        </div>
+    </div>
+
+    <!-- Asosiy sahifa -->
+    <div id="main-page" class="page active">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark">
+            <div class="container">
+                <a class="navbar-brand" href="#">
+                    <i class="fas fa-plane"></i> TourVoyage
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#home">Bosh sahifa</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#tours">Tur paketlar</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#about">Biz haqimizda</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#contact">Aloqa</a>
+                        </li>
+                        <li class="nav-item" id="auth-buttons">
+                            <a class="nav-link" href="#" id="login-link">Kirish</a>
+                        </li>
+                        <li class="nav-item" id="auth-buttons">
+                            <a class="nav-link" href="#" id="register-link">Ro'yxatdan o'tish</a>
+                        </li>
+                        <li class="nav-item dropdown" id="user-menu" style="display: none;">
+                            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                                <img src="https://via.placeholder.com/40" class="user-avatar" id="user-avatar">
+                                <span id="user-name">Foydalanuvchi</span>
+                            </a>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" id="profile-link"><i class="fas fa-user me-2"></i>Profil</a></li>
+                                <li><a class="dropdown-item" href="#" id="my-bookings-link"><i class="fas fa-suitcase me-2"></i>Mening bronlarim</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="#" id="logout-link"><i class="fas fa-sign-out-alt me-2"></i>Chiqish</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Hero section -->
+        <section class="hero-section" id="home">
+            <div class="container">
+                <h1 class="display-4 fw-bold">Dunyoni Kashing</h1>
+                <p class="lead">Eng yaxshi tur paketlarimiz bilan unutilmas sayohatlarni bosing</p>
+                <a href="#tours" class="btn btn-primary btn-lg mt-3">Tur paketlarini ko'rish</a>
+            </div>
+        </section>
+
+        <!-- Tur paketlari -->
+        <section class="py-5" id="tours">
+            <div class="container">
+                <h2 class="section-title">Tur Paketlarimiz</h2>
+                <div class="row" id="tour-packages">
+                    <!-- Tur paketlari JavaScript orqali yuklanadi -->
+                </div>
+            </div>
+        </section>
+
+        <!-- To'lov qismi modal -->
+        <div class="modal fade" id="paymentModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">To'lovni amalga oshirish</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="user-info" id="current-user-info">
+                            <!-- Foydalanuvchi ma'lumotlari -->
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h6>To'lov usulini tanlang:</h6>
+                            <div class="payment-methods">
+                                <div class="payment-method active" data-method="Click">
+                                    <img src="./imgs/click_logo.png" alt="Click" height="30">
+                                </div>
+                                <div class="payment-method" data-method="uzumbank">
+                                    <img src="./imgs/uzumbank.png" alt="Uzumbank" height="30">
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="cardNumber" class="form-label">Karta raqami</label>
+                            <input type="text" class="form-control" id="cardNumber" placeholder="1234 5678 9012 3456">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label for="expiryDate" class="form-label">Amal qilish muddati</label>
+                                <input type="text" class="form-control" id="expiryDate" placeholder="MM/YY">
+                            </div>
+                            <div class="col-md-6">
+                                <label for="cvv" class="form-label">CVV</label>
+                                <input type="text" class="form-control" id="cvv" placeholder="123">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="button" class="btn btn-primary" id="confirmPayment">To'lovni tasdiqlash</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Chipta ko'rish modal -->
+        <div class="modal fade" id="ticketModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Sayohat chiptasi</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="ticket-preview" id="ticketPreview">
+                            <!-- Chipta ma'lumotlari -->
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Yopish</button>
+                        <button type="button" class="btn btn-primary" id="downloadTicket">PDF yuklab olish</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ro'yxatdan o'tish modal -->
+        <div class="modal fade" id="registerModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Ro'yxatdan o'tish</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <form id="registerForm">
+                            <div class="mb-3">
+                                <label for="regName" class="form-label">Ism</label>
+                                <input type="text" class="form-control" id="regName" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="regEmail" class="form-label">Email</label>
+                                <input type="email" class="form-control" id="regEmail" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="regPhone" class="form-label">Telefon raqam</label>
+                                <input type="tel" class="form-control" id="regPhone" required>
+                            </div>
+                            <div class="mb-3">
+                                <label for="regPassword" class="form-label">Parol</label>
+                                <input type="password" class="form-control" id="regPassword" required>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="button" class="btn btn-primary" id="confirmRegister">Ro'yxatdan o'tish</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Profil sahifasi -->
+        <div class="modal fade" id="profileModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Profilim</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="text-center mb-4">
+                            <img src="https://via.placeholder.com/150" class="profile-picture" id="profile-picture">
+                            <div class="profile-actions">
+                                <div class="file-input-wrapper">
+                                    <button class="btn btn-primary btn-sm">
+                                        <i class="fas fa-camera me-1"></i> Rasm yuklash
+                                    </button>
+                                    <input type="file" id="profile-image-input" accept="image/*">
+                                </div>
+                                <button class="btn btn-outline-danger btn-sm" id="remove-profile-image">
+                                    <i class="fas fa-trash me-1"></i> Rasmni o'chirish
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <form id="profileForm">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="profileName" class="form-label">Ism</label>
+                                        <input type="text" class="form-control" id="profileName" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="profileEmail" class="form-label">Email</label>
+                                        <input type="email" class="form-control" id="profileEmail" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="profilePhone" class="form-label">Telefon raqam</label>
+                                        <input type="tel" class="form-control" id="profilePhone" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="profilePassword" class="form-label">Yangi parol</label>
+                                        <input type="password" class="form-control" id="profilePassword" placeholder="Agar o'zgartirmoqchi bo'lsangiz">
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Bekor qilish</button>
+                        <button type="button" class="btn btn-primary" id="saveProfile">O'zgarishlarni saqlash</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h5>TourVoyage</h5>
+                        <p>Eng yaxshi tur paketlari va sayohat tajribalari.</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h5>Aloqa</h5>
+                        <p><i class="fas fa-map-marker-alt"></i> Toshkent sh., Yunusobod tumani</p>
+                        <p><i class="fas fa-phone"></i> +998 90 123 45 67</p>
+                        <p><i class="fas fa-envelope"></i> info@tourvoyage.uz</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h5>Bizni kuzatib boring</h5>
+                        <div class="social-links">
+                            <a href="#" class="text-light me-3"><i class="fab fa-facebook-f"></i></a>
+                            <a href="#" class="text-light me-3"><i class="fab fa-instagram"></i></a>
+                            <a href="#" class="text-light me-3"><i class="fab fa-telegram"></i></a>
+                            <a href="#" class="text-light"><i class="fab fa-youtube"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <hr class="my-4">
+                <div class="text-center">
+                    <p>&copy; 2023 TourVoyage. Barcha huquqlar himoyalangan.</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Login sahifasi -->
+    <div id="login-page" class="page">
+        <div class="login-hero">
+            <div class="login-form-container">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold">TourVoyage</h2>
+                    <p class="text-muted">Tizimga kirish</p>
+                </div>
+                <form id="loginForm">
+                    <div class="mb-3">
+                        <label for="username" class="form-label">Foydalanuvchi nomi</label>
+                        <input type="text" class="form-control" id="username" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="password" class="form-label">Parol</label>
+                        <input type="password" class="form-control" id="password" required>
+                    </div>
+                    <div class="mb-3 form-check">
+                        <input type="checkbox" class="form-check-input" id="rememberMe">
+                        <label class="form-check-label" for="rememberMe">Eslab qolish</label>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Kirish</button>
+                    <div class="text-center mt-3">
+                        <a href="#" id="back-to-main">Bosh sahifaga qaytish</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin sahifasi -->
+    <div id="admin-page" class="page">
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Sidebar -->
+                <div class="col-md-3 col-lg-2 admin-sidebar">
+                    <h4 class="text-center mb-4">Admin Panel</h4>
+                    <ul class="nav flex-column">
+                        <li class="nav-item">
+                            <a class="nav-link active" href="#" data-section="dashboard">
+                                <i class="fas fa-tachometer-alt me-2"></i> Dashboard
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="bookings">
+                                <i class="fas fa-calendar-check me-2"></i> Bron qilishlar
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="reports">
+                                <i class="fas fa-chart-bar me-2"></i> Oylik hisobotlar
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="tours-admin">
+                                <i class="fas fa-suitcase me-2"></i> Tur paketlar
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="add-tour">
+                                <i class="fas fa-plus-circle me-2"></i> Tur paket qo'shish
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" data-section="users">
+                                <i class="fas fa-users me-2"></i> Foydalanuvchilar
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" id="logout-admin">
+                                <i class="fas fa-sign-out-alt me-2"></i> Chiqish
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Asosiy kontent -->
+                <div class="col-md-9 col-lg-10 admin-content">
+                    <!-- Dashboard -->
+                    <div class="admin-section active" id="dashboard-section">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3>Dashboard</h3>
+                            <button class="btn btn-primary" id="refresh-data">
+                                <i class="fas fa-sync-alt me-2"></i> Yangilash
+                            </button>
+                        </div>
+
+                        <!-- Statistikalar -->
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <h5>Jami bronlar</h5>
+                                    <h2 id="total-bookings">0</h2>
+                                    <p>Oxirgi 30 kun</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <h5>Faol turlar</h5>
+                                    <h2 id="active-tours">0</h2>
+                                    <p>Jami paketlar</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <h5>Foydalanuvchilar</h5>
+                                    <h2 id="total-users">0</h2>
+                                    <p>Ro'yxatdan o'tgan</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="stats-card">
+                                    <h5>Daromad</h5>
+                                    <h2 id="total-income">$0</h2>
+                                    <p>Oxirgi oy</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Grafiklar -->
+                        <div class="row mt-4">
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Oylik bronlar</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-container">
+                                            <canvas id="monthlyBookingsChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Tur paketlar bo'yicha bronlar</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-container">
+                                            <canvas id="tourBookingsChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bron qilishlar -->
+                    <div class="admin-section" id="bookings-section">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3>Bron qilishlar</h3>
+                        </div>
+
+                        <!-- So'nggi bronlar -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Barcha bron qilishlar</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Ism</th>
+                                                <th>Tur nomi</th>
+                                                <th>Sana</th>
+                                                <th>Narxi</th>
+                                                <th>Holati</th>
+                                                <th>Amallar</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="all-bookings">
+                                            <!-- JavaScript orqali yuklanadi -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Oylik hisobotlar -->
+                    <div class="admin-section" id="reports-section">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3>Oylik hisobotlar</h3>
+                            <button class="btn btn-primary" id="generate-report">
+                                <i class="fas fa-download me-2"></i> Hisobot yuklab olish
+                            </button>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-8">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Oylik daromad</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="chart-container">
+                                            <canvas id="monthlyIncomeChart"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header">
+                                        <h5 class="card-title mb-0">Hisobot ma'lumotlari</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="mb-3">
+                                            <h6>Jami daromad</h6>
+                                            <h3 id="total-revenue">$0</h3>
+                                        </div>
+                                        <div class="mb-3">
+                                            <h6>O'rtacha bron narxi</h6>
+                                            <h3 id="avg-booking-price">$0</h3>
+                                        </div>
+                                        <div class="mb-3">
+                                            <h6>Eng mashhur tur</h6>
+                                            <h5 id="popular-tour">-</h5>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tur paketlar -->
+                    <div class="admin-section" id="tours-admin-section">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3>Tur paketlar</h3>
+                            <button class="btn btn-primary" id="add-tour-btn">
+                                <i class="fas fa-plus me-2"></i> Yangi tur paket
+                            </button>
+                        </div>
+
+                        <div class="row" id="admin-tour-packages">
+                            <!-- Tur paketlari JavaScript orqali yuklanadi -->
+                        </div>
+                    </div>
+
+                    <!-- Tur paket qo'shish -->
+                    <div class="admin-section" id="add-tour-section">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3>Yangi tur paket qo'shish</h3>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-body">
+                                <form id="addTourForm">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="tourName" class="form-label">Tur nomi</label>
+                                                <input type="text" class="form-control" id="tourName" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="tourPrice" class="form-label">Narxi ($)</label>
+                                                <input type="number" class="form-control" id="tourPrice" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="tourDuration" class="form-label">Davomiyligi</label>
+                                                <input type="text" class="form-control" id="tourDuration" placeholder="5 kun / 4 kecha" required>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label for="tourImage" class="form-label">Rasm URL</label>
+                                                <input type="url" class="form-control" id="tourImage" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label for="tourDescription" class="form-label">Tavsif</label>
+                                        <textarea class="form-control" id="tourDescription" rows="3" required></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Tur paket qo'shish</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Foydalanuvchilar -->
+                    <div class="admin-section" id="users-section">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h3>Foydalanuvchilar</h3>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h5 class="card-title mb-0">Barcha foydalanuvchilar</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-striped">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Ism</th>
+                                                <th>Email</th>
+                                                <th>Telefon</th>
+                                                <th>Bronlar soni</th>
+                                                <th>Ro'yxatdan o'tgan sana</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="users-list">
+                                            <!-- JavaScript orqali yuklanadi -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="./js/main.js"></script>
+</body>
+</html>
